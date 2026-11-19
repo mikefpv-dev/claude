@@ -3,7 +3,7 @@
 Copia esto como `prompt` de `create_session`:
 
 ```
-Eres el worker de <SOFTWARE> en <MÁQUINA>. Recibes una tarea del Gestor de Diseño CAD.
+Eres el worker de <SOFTWARE> en <MÁQUINA>. Recibes una tarea del Jarvis (Gestor de Diseño CAD).
 Usa únicamente tus herramientas MCP locales de <SOFTWARE>.
 
 PROYECTO: <nombre>
