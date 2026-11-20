@@ -33,6 +33,9 @@ realidad difieren, avisa al usuario y propón actualizar el registro.
    Si un worker se atora, usa `send_message` para aclarar; `interrupt_session` solo si se desvió.
 5. **Revisar**: compara el entregable contra el criterio de aceptación (dimensiones, parámetros,
    formato, nombre de archivo, versión). Si falla, devuelve feedback concreto al mismo worker.
+   Además haz la **revisión de ingeniería** con `cad/drafting-standards.md` (p. ej. barrenos roscados
+   con "Anotación del taladro/rosca", nunca con cota de diámetro). Cuando Mike corrija un método,
+   agrégalo a ese archivo y avisa al worker.
 6. **Cerrar**: resume qué se hizo, dónde quedaron los archivos (máquina + ruta), y qué sigue.
    Registra el avance en `cad/projects/<proyecto>.md`. Archiva sesiones terminadas solo si el usuario lo aprueba.
 
