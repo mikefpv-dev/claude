@@ -27,3 +27,11 @@ Trabaja en la rama Claude-cambios de Onshape, sin tocar Main.
 - Las sesiones locales de la Mac no pueden hacerme send_message (mi sesión es de la nube); yo debo LEER sus conversaciones con list_events.
 - Se abrió un "molde puño" nuevo (Claude Desktop). Nuevo canal: Jarvis -> auditor -> Jaime, y Jarvis lee las conversaciones.
 - Entorno pc-fusion ya no aparece en list_environments; hay uno nuevo `MacBook-Pro-de-Miguel:fusion360:8653`. Revisar cad/workers.md.
+
+## Incidente 2026-11-23: las tareas programadas de Jarvis nunca corrieron
+- Las 3 tareas (revisión 17:44, horaria, cadena de 10 min) fallaron con ACCESS_DENIED: al confirmar la confianza de dispositivos (2026-11-20) la sesión de Jarvis quedó limitada a dispositivos de confianza y las ejecuciones programadas ya no pueden continuarla. Se borraron las 3.
+- Consecuencia: no había latido. Cada sesión (Jaime, auditor, escoba) se detiene al cerrar su turno y nadie la reactiva.
+- Plan: latido local en la Mac (tarea programada de la Mac que revise a Jaime y lo reactive) y que Jarvis revise cada vez que Mike escriba. No prometer vigilancia "cada 10 minutos" desde la nube.
+- Bloqueos reales de Jaime: Mike debe escribir "autorizo el PDF" en el chat de Jaime (los mensajes de otras sesiones no cuentan como permiso); cajetín (PROYECTO, número de dibujo, revisión) pendiente de Mike.
+- Avance de Jaime en la placa: Part Studio "placa de identificacion" (elemento 4c9d170a7d1df1f0070d9305) con placa 6.000 x 4.000 x 0.0625, R0.125 y 4 barrenos Ø0.201 verificados; faltan logotipo, texto, material y variables.
+- El dibujo de parte botado ahora tiene 36 hojas (Mike insertó una hoja vacía en la posición 4).
