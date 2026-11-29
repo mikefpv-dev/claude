@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: dos columnas en escritorio (datos a la izquierda, cotización fija a la derecha); una columna en celular. */
+/* Layout: datos a la izquierda (pieza, secador, taller, impresoras), cotización fija a la derecha; una columna en celular. */
 :root {
   --bg: #f3f5f7;
   --surface: #ffffff;
@@ -35,7 +35,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--body); font-s
 .wrap { max-width: 1040px; margin: 0 auto; }
 header { margin-bottom: 22px; }
 h1 { font-family: var(--display); font-size: clamp(1.6rem, 4vw, 2.1rem); margin: 0 0 4px; letter-spacing: -0.01em; text-wrap: balance; }
-header p { margin: 0; color: var(--muted); max-width: 60ch; }
+header p { margin: 0; color: var(--muted); max-width: 62ch; }
 .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 800px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
@@ -44,10 +44,20 @@ h2 { font-family: var(--display); font-size: 0.8rem; text-transform: uppercase; 
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
 @media (max-width: 480px) { .fields { grid-template-columns: minmax(0, 1fr); } }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); min-width: 0; }
-label .hint { font-size: 0.72rem; opacity: 0.85; }
+label .hint, .hint { font-size: 0.72rem; opacity: 0.9; color: var(--muted); }
 input, select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+input[type="checkbox"] { width: 18px; height: 18px; padding: 0; accent-color: var(--accent); }
 input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .full { grid-column: 1 / -1; }
+.check { flex-direction: row; align-items: center; gap: 10px; font-size: 0.92rem; color: var(--fg); font-weight: 500; }
+.dryer-fields[hidden] { display: none; }
+.printer { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.printer + .printer { margin-top: 10px; }
+.printer-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.printer-head strong { font-family: var(--display); }
+.rate { background: var(--accent-soft); border-radius: 999px; padding: 3px 12px; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.fields3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .fields3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .quote { position: sticky; top: 16px; }
 @media (max-width: 800px) { .quote { position: static; } }
 .price-label { color: var(--muted); font-size: 0.82rem; }
@@ -75,7 +85,7 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
 <div class="wrap">
   <header>
     <h1>Cotizador 3D</h1>
-    <p>Llena los datos de la pieza y obtén al instante el precio sugerido. Los valores del taller (energía, máquina, mano de obra) se guardan en este navegador. Los de ejemplo están marcados con un valor inicial: cámbialos por los tuyos.</p>
+    <p>Elige la impresora, llena los datos de la pieza y obtén el precio sugerido. Los valores del taller se guardan en este navegador. Los números iniciales son ejemplos: reemplázalos por los tuyos, sobre todo en "Mis impresoras".</p>
   </header>
 
   <div class="grid">
@@ -85,6 +95,9 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
         <div class="fields">
           <label class="full">Nombre de la pieza o cliente
             <input id="nombre" type="text" value="Soporte de monitor (ejemplo)">
+          </label>
+          <label class="full">Impresora
+            <select id="impresora"></select>
           </label>
           <label>Peso de la pieza (g)
             <input id="gramos" type="number" min="0" step="1" value="120">
@@ -102,7 +115,10 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
               <option value="ABS">ABS</option>
               <option value="ASA">ASA</option>
               <option value="TPU">TPU</option>
-              <option value="Nylon">Nylon</option>
+              <option value="PA">Nylon (PA)</option>
+              <option value="PA-CF">Nylon con fibra de carbono</option>
+              <option value="PC">Policarbonato (PC)</option>
+              <option value="PVA">PVA (soporte soluble)</option>
             </select>
           </label>
           <label>Costo del rollo
@@ -124,18 +140,34 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
       </section>
 
       <section class="panel">
+        <h2>Secadores de filamento (2 × Creality Space Pi V2)</h2>
+        <label class="check"><input id="usarSecador" type="checkbox"> Este trabajo necesita secar el filamento</label>
+        <div class="hint" id="hintSecado" style="margin:6px 0 0 28px"></div>
+        <div class="fields dryer-fields" id="dryerFields" style="margin-top:14px" hidden>
+          <label>Horas de secado del rollo
+            <input id="horasSecado" type="number" min="0" step="0.5" value="6">
+          </label>
+          <label>Potencia del secador (W)
+            <input id="wattsSecador" type="number" min="0" step="5" value="50">
+            <span class="hint">revisa la etiqueta de tu secador</span>
+          </label>
+          <label>Precio de un secador
+            <input id="precioSecador" type="number" min="0" step="50" value="1500">
+            <span class="hint">ejemplo: pon lo que pagaste por uno</span>
+          </label>
+          <label>Vida útil (h)
+            <input id="vidaSecador" type="number" min="1" step="100" value="3000">
+            <span class="hint">el desgaste por hora es precio ÷ vida</span>
+          </label>
+        </div>
+        <div class="hint" style="margin-top:10px">El costo se reparte según la parte del rollo que usa la pieza: si la pieza usa el 12% del rollo, cobra el 12% del secado.</div>
+      </section>
+
+      <section class="panel">
         <h2>Tu taller</h2>
         <div class="fields">
-          <label>Potencia de la impresora (W)
-            <input id="watts" type="number" min="0" step="10" value="150">
-            <span class="hint">promedio durante la impresión</span>
-          </label>
           <label>Precio de la luz ($ por kWh)
             <input id="kwh" type="number" min="0" step="0.1" value="2.5">
-          </label>
-          <label>Costo de la máquina por hora
-            <input id="costoMaquina" type="number" min="0" step="0.5" value="8">
-            <span class="hint">precio ÷ horas de vida + refacciones</span>
           </label>
           <label>Tu hora de trabajo
             <input id="tarifa" type="number" min="0" step="5" value="100">
@@ -161,6 +193,12 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
           </label>
         </div>
       </section>
+
+      <section class="panel">
+        <h2>Mis impresoras</h2>
+        <div class="hint" style="margin-bottom:12px">El costo por hora = precio ÷ vida útil + refacciones del año ÷ horas de uso al año. Los precios y horas son ejemplos.</div>
+        <div id="printers"></div>
+      </section>
     </div>
 
     <aside class="panel quote" aria-live="polite">
@@ -177,7 +215,7 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
       <table id="tabla" style="margin-top:14px"></table>
       <div class="actions">
         <button class="primary" id="btnCopiar" type="button">Copiar cotización</button>
-        <button id="btnReset" type="button">Restablecer taller</button>
+        <button id="btnReset" type="button">Restablecer valores</button>
       </div>
       <div class="note" id="nota"></div>
     </aside>
@@ -186,51 +224,118 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
 
 <script>
 (function () {
-  var TALLER = ["watts", "kwh", "costoMaquina", "tarifa", "fallas", "margen", "moneda", "redondeo"];
+  var STORE = "cotizador3d:v2";
+  var TALLER = ["kwh", "tarifa", "fallas", "margen", "moneda", "redondeo", "wattsSecador", "precioSecador", "vidaSecador", "costoRollo", "pesoRollo", "impresora"];
+  var PRINTERS_DEFAULT = [
+    { nombre: "Bambu Lab H2S", precio: 30000, vida: 5000, refacciones: 2000, horasAnio: 1500, watts: 250 },
+    { nombre: "Bambu Lab P2S", precio: 17000, vida: 5000, refacciones: 1500, horasAnio: 1500, watts: 150 },
+    { nombre: "Bambu Lab A1 + AMS lite", precio: 9000, vida: 4000, refacciones: 1200, horasAnio: 1200, watts: 110 }
+  ];
+  var SECADO = {
+    PLA: { h: 0, t: "El PLA normalmente no necesita secado, salvo que haya absorbido humedad." },
+    PETG: { h: 6, t: "El PETG suele pedir secado: unas 6 h." },
+    ABS: { h: 4, t: "El ABS pide unas 4 h si el rollo lleva tiempo abierto." },
+    ASA: { h: 4, t: "El ASA pide unas 4 h si el rollo lleva tiempo abierto." },
+    TPU: { h: 8, t: "El TPU absorbe mucha humedad: unas 8 h." },
+    PA: { h: 12, t: "El nylon casi siempre necesita secado: unas 12 h." },
+    "PA-CF": { h: 12, t: "El nylon con fibra casi siempre necesita secado: unas 12 h." },
+    PC: { h: 8, t: "El policarbonato necesita secado: unas 8 h." },
+    PVA: { h: 10, t: "El PVA absorbe humedad muy rápido: unas 10 h." }
+  };
+  var COLORES = { material: "#0b7285", secado: "#1c7ed6", energia: "#e8a317", maquina: "#7a5af8", trabajo: "#2b8a3e", ganancia: "#d6336c" };
   var DEFAULTS = {};
-  TALLER.forEach(function (id) { DEFAULTS[id] = document.getElementById(id).value; });
-  var COLORES = { material: "#0b7285", energia: "#e8a317", maquina: "#7a5af8", trabajo: "#2b8a3e", ganancia: "#d6336c" };
+  var printers = JSON.parse(JSON.stringify(PRINTERS_DEFAULT));
   var lastText = "";
 
   function $(id) { return document.getElementById(id); }
   function num(id) { var v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : 0; }
+  function nv(v) { v = parseFloat(v); return isFinite(v) && v >= 0 ? v : 0; }
+  function rate(p) {
+    var vida = nv(p.vida), horas = nv(p.horasAnio);
+    return (vida > 0 ? nv(p.precio) / vida : 0) + (horas > 0 ? nv(p.refacciones) / horas : 0);
+  }
 
-  function load() {
-    try {
-      var saved = JSON.parse(localStorage.getItem("cotizador3d:taller") || "{}");
-      TALLER.forEach(function (id) { if (saved[id] !== undefined) $(id).value = saved[id]; });
-      var mats = JSON.parse(localStorage.getItem("cotizador3d:rollo") || "{}");
-      if (mats.costoRollo) $("costoRollo").value = mats.costoRollo;
-      if (mats.pesoRollo) $("pesoRollo").value = mats.pesoRollo;
-    } catch (e) {}
-  }
-  function save() {
-    try {
-      var o = {};
-      TALLER.forEach(function (id) { o[id] = $(id).value; });
-      localStorage.setItem("cotizador3d:taller", JSON.stringify(o));
-      localStorage.setItem("cotizador3d:rollo", JSON.stringify({ costoRollo: $("costoRollo").value, pesoRollo: $("pesoRollo").value }));
-    } catch (e) {}
-  }
+  TALLER.forEach(function (id) { DEFAULTS[id] = $(id) ? $(id).value : ""; });
 
   function fmt(n) {
     var m = $("moneda").value || "$";
     return m + n.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  function buildPrinters() {
+    var sel = $("impresora"), cur = sel.value || "0";
+    sel.innerHTML = printers.map(function (p, i) { return '<option value="' + i + '">' + (p.nombre || "Impresora " + (i + 1)) + "</option>"; }).join("");
+    sel.value = cur in printers ? cur : "0";
+  }
+  function renderPrinterCards() {
+    $("printers").innerHTML = printers.map(function (p, i) {
+      return '<div class="printer"><div class="printer-head"><strong>' + (p.nombre || "Impresora " + (i + 1)) +
+        '</strong><span class="rate" id="rate' + i + '">' + fmt(rate(p)) + ' por hora</span></div>' +
+        '<div class="fields3">' +
+        f(i, "nombre", "Nombre", "text") + f(i, "precio", "Precio de compra", "number") + f(i, "vida", "Vida útil (h)", "number") +
+        f(i, "refacciones", "Refacciones al año", "number") + f(i, "horasAnio", "Horas de uso al año", "number") + f(i, "watts", "Consumo medio (W)", "number") +
+        "</div></div>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-p]"), function (el) {
+      el.addEventListener("input", function () {
+        var i = +el.getAttribute("data-p"), k = el.getAttribute("data-k");
+        printers[i][k] = k === "nombre" ? el.value : el.value;
+        save(); updateRates(); if (k === "nombre") buildPrinters(); render();
+      });
+    });
+  }
+  function f(i, k, label, type) {
+    return '<label>' + label + '<input data-p="' + i + '" data-k="' + k + '" type="' + type + '"' + (type === "number" ? ' min="0" step="1"' : "") + ' value="' + String(printers[i][k]).replace(/"/g, "&quot;") + '"></label>';
+  }
+  function updateRates() {
+    printers.forEach(function (p, i) { var el = $("rate" + i); if (el) el.textContent = fmt(rate(p)) + " por hora"; });
+  }
+
+  function save() {
+    try {
+      var o = {};
+      TALLER.forEach(function (id) { o[id] = $(id).value; });
+      o.printers = printers;
+      o.usarSecador = $("usarSecador").checked;
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || "{}");
+      if (s.printers && s.printers.length) printers = s.printers;
+      buildPrinters();
+      TALLER.forEach(function (id) { if (s[id] !== undefined && id !== "impresora") $(id).value = s[id]; });
+      if (s.impresora !== undefined && s.impresora in printers) $("impresora").value = s.impresora;
+      if (s.usarSecador) $("usarSecador").checked = true;
+    } catch (e) { buildPrinters(); }
+  }
+
+  function hintSecado() {
+    var m = SECADO[$("material").value] || SECADO.PLA;
+    $("hintSecado").textContent = m.t;
+    $("dryerFields").hidden = !$("usarSecador").checked;
+  }
+
   function calc() {
     var q = Math.max(1, Math.round(num("cantidad")) || 1);
     var g = num("gramos"), h = num("horas");
+    var p = printers[+$("impresora").value] || printers[0];
     var costoGramo = num("pesoRollo") > 0 ? num("costoRollo") / num("pesoRollo") : 0;
 
-    // costos por pieza
     var material = g * costoGramo;
-    var energia = (num("watts") / 1000) * h * num("kwh");
-    var maquina = h * num("costoMaquina");
+    var energia = (nv(p.watts) / 1000) * h * num("kwh");
+    var maquina = h * rate(p);
     var trabajo = (num("minPost") / 60) * num("tarifa") + (num("horasDiseno") * num("tarifa")) / q;
-    var base = material + energia + maquina + trabajo;
+    var secado = 0;
+    if ($("usarSecador").checked) {
+      var desgasteSec = num("vidaSecador") > 0 ? num("precioSecador") / num("vidaSecador") : 0;
+      var porRollo = num("horasSecado") * ((num("wattsSecador") / 1000) * num("kwh") + desgasteSec);
+      var fraccion = num("pesoRollo") > 0 ? Math.min(1, g / num("pesoRollo")) : 0;
+      secado = porRollo * fraccion;
+    }
+    var base = material + secado + energia + maquina + trabajo;
     var colchon = base * (num("fallas") / 100);
-    // el colchon de fallas se reparte en material y maquina, que es donde se pierde
     var costoTotalPieza = base + colchon;
     var ganancia = costoTotalPieza * (num("margen") / 100);
     var precioPieza = costoTotalPieza + ganancia;
@@ -240,25 +345,24 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
     var gananciaReal = precioPieza - costoTotalPieza;
     var total = precioPieza * q;
 
-    var f = base > 0 ? 1 + colchon / base : 1;
-    return {
-      q: q, g: g, h: h,
-      partes: [
-        { k: "material", n: "Material", v: material * f },
-        { k: "energia", n: "Energía", v: energia * f },
-        { k: "maquina", n: "Desgaste de máquina", v: maquina * f },
-        { k: "trabajo", n: "Mano de obra y diseño", v: trabajo * f },
-        { k: "ganancia", n: "Ganancia", v: gananciaReal }
-      ],
-      costoTotalPieza: costoTotalPieza, precioPieza: precioPieza, gananciaReal: gananciaReal, total: total,
-      porHora: h > 0 ? gananciaReal / h : 0
-    };
+    var fct = base > 0 ? 1 + colchon / base : 1;
+    var partes = [
+      { k: "material", n: "Material", v: material * fct },
+      { k: "secado", n: "Secado de filamento", v: secado * fct },
+      { k: "energia", n: "Energía", v: energia * fct },
+      { k: "maquina", n: "Desgaste de máquina", v: maquina * fct },
+      { k: "trabajo", n: "Mano de obra y diseño", v: trabajo * fct },
+      { k: "ganancia", n: "Ganancia", v: gananciaReal }
+    ].filter(function (x) { return x.k !== "secado" || secado > 0; });
+    return { q: q, g: g, h: h, p: p, partes: partes, costoTotalPieza: costoTotalPieza, precioPieza: precioPieza,
+      gananciaReal: gananciaReal, total: total, porHora: h > 0 ? gananciaReal / h : 0 };
   }
 
   function render() {
+    hintSecado();
     var r = calc();
     $("outTotal").textContent = fmt(r.total);
-    $("outUnit").textContent = r.q > 1 ? fmt(r.precioPieza) + " por pieza, " + r.q + " piezas" : "1 pieza";
+    $("outUnit").textContent = (r.p.nombre || "Impresora") + " · " + (r.q > 1 ? fmt(r.precioPieza) + " por pieza, " + r.q + " piezas" : "1 pieza");
     var margenReal = r.costoTotalPieza > 0 ? (r.gananciaReal / r.costoTotalPieza) * 100 : 0;
     $("pillGanancia").textContent = "Ganas " + fmt(r.gananciaReal * r.q) + " (" + margenReal.toFixed(0) + "%)";
     $("pillHora").textContent = r.h > 0 ? fmt(r.porHora) + " de ganancia por hora de máquina" : "Sin tiempo de impresión";
@@ -268,18 +372,17 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
       return '<span title="' + p.n + '" style="width:' + (p.v / suma * 100).toFixed(2) + '%;background:' + COLORES[p.k] + '"></span>';
     }).join("");
     $("legend").innerHTML = r.partes.map(function (p) {
-      return '<span><i style="background:' + COLORES[p.k] + '"></i>' + p.n + '</span>';
+      return '<span><i style="background:' + COLORES[p.k] + '"></i>' + p.n + "</span>";
     }).join("");
-
-    var filas = r.partes.map(function (p) {
+    $("tabla").innerHTML = r.partes.map(function (p) {
       return "<tr><td>" + p.n + "</td><td>" + fmt(p.v) + "</td></tr>";
-    }).join("");
-    filas += '<tr class="total"><td>Precio por pieza</td><td>' + fmt(r.precioPieza) + "</td></tr>";
-    $("tabla").innerHTML = filas;
+    }).join("") + '<tr class="total"><td>Precio por pieza</td><td>' + fmt(r.precioPieza) + "</td></tr>";
 
     var nota = $("nota");
     nota.className = "note";
+    var tecnico = (SECADO[$("material").value] || { h: 0 }).h >= 6;
     if (r.g <= 0 || r.h <= 0) { nota.textContent = "Escribe el peso y el tiempo de la pieza para una cotización real."; nota.classList.add("warn"); }
+    else if (tecnico && !$("usarSecador").checked) { nota.textContent = "Este material suele necesitar secado. Si lo vas a secar, actívalo arriba."; nota.classList.add("warn"); }
     else if (margenReal < 15) { nota.textContent = "Tu ganancia es baja. Revisa el margen o el redondeo."; nota.classList.add("warn"); }
     else { nota.textContent = "Costo real por pieza: " + fmt(r.costoTotalPieza) + "."; }
 
@@ -291,10 +394,14 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
       "Total: " + fmt(r.total);
   }
 
-  function onChange() { save(); render(); }
-  Array.prototype.forEach.call(document.querySelectorAll("input, select"), function (el) {
+  function onChange() { save(); updateRates(); render(); }
+  Array.prototype.forEach.call(document.querySelectorAll("#nombre, #impresora, #gramos, #horas, #cantidad, #material, #costoRollo, #pesoRollo, #minPost, #horasDiseno, #usarSecador, #horasSecado, #wattsSecador, #precioSecador, #vidaSecador, #kwh, #tarifa, #fallas, #margen, #moneda, #redondeo"), function (el) {
     el.addEventListener("input", onChange);
     el.addEventListener("change", onChange);
+  });
+  $("material").addEventListener("change", function () {
+    var m = SECADO[$("material").value];
+    if (m && m.h > 0) $("horasSecado").value = m.h;
   });
 
   $("btnCopiar").addEventListener("click", function () {
@@ -306,17 +413,17 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
       try { document.execCommand("copy"); ok(); } catch (e) { nota.className = "note warn"; nota.textContent = "No se pudo copiar. Selecciona el texto manualmente."; }
       document.body.removeChild(ta);
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(lastText).then(ok, fallback);
-    } else { fallback(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(lastText).then(ok, fallback); } else { fallback(); }
   });
 
   $("btnReset").addEventListener("click", function () {
-    TALLER.forEach(function (id) { $(id).value = DEFAULTS[id]; });
-    save(); render();
+    TALLER.forEach(function (id) { if (id !== "impresora") $(id).value = DEFAULTS[id]; });
+    printers = JSON.parse(JSON.stringify(PRINTERS_DEFAULT));
+    buildPrinters(); renderPrinterCards(); save(); render();
   });
 
   load();
+  renderPrinterCards();
   render();
 })();
 </script>
