@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0f14"/><stop offset="1" stop-color="#000000"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#7ffff3" stop-opacity="0.9"/><stop offset="1" stop-color="#7ffff3" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- carrete -->
+  <circle cx="256" cy="112" r="44" fill="none" stroke="#5b6f7d" stroke-width="9"/>
+  <circle cx="256" cy="112" r="30" fill="#19e6d4"/>
+  <circle cx="256" cy="112" r="10" fill="#000000"/>
+  <!-- varillas Z, base y motores -->
+  <rect x="116" y="150" width="20" height="262" rx="6" fill="#a9bcc9"/>
+  <rect x="376" y="150" width="20" height="262" rx="6" fill="#a9bcc9"/>
+  <rect x="84" y="408" width="344" height="30" rx="10" fill="#25323b"/>
+  <rect x="100" y="376" width="48" height="38" rx="8" fill="#0fb5a6"/>
+  <rect x="364" y="376" width="48" height="38" rx="8" fill="#0fb5a6"/>
+  <!-- eje X -->
+  <rect x="116" y="214" width="280" height="14" rx="5" fill="#5b6f7d"/>
+  <rect x="104" y="200" width="46" height="44" rx="10" fill="#19e6d4"/>
+  <rect x="362" y="200" width="46" height="44" rx="10" fill="#19e6d4"/>
+  <!-- cables del calefactor -->
+  <path d="M280 284C316 284 326 256 330 228" fill="none" stroke="#19e6d4" stroke-width="6" stroke-linecap="round"/>
+  <path d="M280 293C322 293 336 262 342 228" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <!-- tubo PTFE -->
+  <path d="M256 158V240" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <!-- carro con conector -->
+  <rect x="226" y="192" width="60" height="44" rx="9" fill="#0fb5a6"/>
+  <rect x="249" y="182" width="14" height="14" rx="3" fill="#a9bcc9"/>
+  <!-- disipador con aletas -->
+  <rect x="248" y="236" width="16" height="36" fill="#0fb5a6"/>
+  <rect x="231" y="238" width="50" height="5" rx="2.5" fill="#19e6d4"/>
+  <rect x="231" y="246" width="50" height="5" rx="2.5" fill="#19e6d4"/>
+  <rect x="231" y="254" width="50" height="5" rx="2.5" fill="#19e6d4"/>
+  <rect x="231" y="262" width="50" height="5" rx="2.5" fill="#19e6d4"/>
+  <rect x="250" y="268" width="12" height="8" fill="#a9bcc9"/>
+  <!-- bloque calefactor (silicón) -->
+  <rect x="232" y="274" width="48" height="28" rx="8" fill="#25323b" stroke="#5b6f7d" stroke-width="3"/>
+  <rect x="270" y="284" width="14" height="10" rx="3" fill="#5b6f7d"/>
+  <!-- boquilla de latón -->
+  <rect x="245" y="302" width="22" height="8" rx="2" fill="#d9a441"/>
+  <polygon points="247,310 265,310 260,323 252,323" fill="#f2c14e"/>
+  <circle cx="256" cy="327" r="18" fill="url(#glow)"/>
+  <!-- pieza por capas y cama -->
+  <rect x="208" y="333" width="96" height="13" rx="3" fill="#19e6d4"/>
+  <rect x="202" y="346" width="108" height="13" rx="3" fill="#0fb5a6"/>
+  <rect x="196" y="359" width="120" height="13" rx="3" fill="#19e6d4"/>
+  <rect x="120" y="372" width="272" height="14" rx="4" fill="#5b6f7d"/>
+  <rect x="120" y="372" width="272" height="5" rx="2.5" fill="#a9bcc9"/>
+  <rect x="150" y="386" width="212" height="22" rx="4" fill="#1b252c"/>
+</svg>
