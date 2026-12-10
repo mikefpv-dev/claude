@@ -15,9 +15,9 @@ le arma su oficina propia en tu MacBook, junto a Jarvis y sus workers CAD.
 ```bash
 git clone https://github.com/mikefpv-dev/claude.git ~/optimus
 cd ~/optimus
-git checkout claude/funny-babbage-eyq6eq   # mientras Optimus no esté fusionado a la rama principal
 ```
-Cuando la rama se fusione a la principal, usa `git checkout main && git pull`.
+Optimus ya está en la rama principal del repo (`claude/nice-fermat-5lbkl1`, la predeterminada en GitHub),
+así que no hace falta cambiar de rama. Para recibir cambios futuros: `git pull`.
 
 ## 2. Abrir a Optimus
 Dentro de `~/optimus`, abre Claude Code y pídele: "usa al agente optimus". Su definición está en
